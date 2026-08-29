@@ -17,7 +17,7 @@ const Header = ({
         <span className="logo-icon">✦</span>
         <div className="logo-text-group">
           <span className="logo-title">Steal<span className="logo-accent">.X</span></span>
-          <span className="level-tag yellow-belt">Level 2 • Yellow Belt</span>
+          <span className="level-tag black-belt">Level 3 • Black Belt</span>
         </div>
         <span className="badge-network">{network || "TESTNET"}</span>
       </div>

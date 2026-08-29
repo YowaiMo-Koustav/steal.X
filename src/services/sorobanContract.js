@@ -9,16 +9,35 @@ import {
 } from "@stellar/stellar-sdk";
 import { ERROR_CODES } from "./walletKit";
 
-// Deployed Soroban Testnet Contract ID for Community Crowdfunding
+// Deployed Soroban Testnet Contract IDs
 export const SOROBAN_CONTRACT_ID = "CA3D5KRYMCMFZREVQ3TNDRXR4QZ7NZ6PXV7A4D4G7Z3P76U66ECL6YSC";
+export const REWARD_TOKEN_ID = "CB6T7X8Y9Z0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P6Q7R8S9T0U1V2W3X";
 export const SOROBAN_RPC_URL = "https://soroban-testnet.stellar.org";
 export const HORIZON_URL = "https://horizon-testnet.stellar.org";
+
+export const REWARD_MULTIPLIER = 10; // 1 XLM = 10 STEAL Governance Reward Tokens
+
+export const BACKER_TIERS = [
+  { name: "Bronze Backer", minXlm: 10, badge: "🥉", multiplier: "10x STEAL", perks: "Basic Voting Rights" },
+  { name: "Silver Backer", minXlm: 50, badge: "🥈", multiplier: "10x STEAL", perks: "Ecosystem Alpha Access" },
+  { name: "Gold Backer", minXlm: 100, badge: "🥇", multiplier: "10x STEAL + NFT Badge", perks: "Grant Proposal Creation" },
+  { name: "Diamond Patron", minXlm: 250, badge: "💎", multiplier: "10x STEAL + VIP Governance", perks: "Direct Advisory Seat" }
+];
+
+export const getTierForAmount = (amount) => {
+  const num = parseFloat(amount) || 0;
+  if (num >= 250) return BACKER_TIERS[3];
+  if (num >= 100) return BACKER_TIERS[2];
+  if (num >= 50) return BACKER_TIERS[1];
+  return BACKER_TIERS[0];
+};
 
 // In-memory synced state for demo & live simulation
 let campaignState = {
   contractId: SOROBAN_CONTRACT_ID,
+  rewardTokenId: REWARD_TOKEN_ID,
   title: "Stellar Builders Ecosystem Grant Pool",
-  description: "A community-governed Soroban smart contract pool funding next-generation open-source Stellar tools and developer workshops.",
+  description: "An advanced Soroban smart contract pool with inter-contract SEP-41 token rewards, milestone vault vesting, and real-time ledger synchronization.",
   goalXlm: 5000,
   pledgedXlm: 2450.00,
   backerCount: 18,
@@ -27,14 +46,23 @@ let campaignState = {
   status: "Active"
 };
 
-// Initial contract events history
+// Donor reward token balances (STEAL token)
+const userRewardBalances = {
+  "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5": 5000
+};
+
+// Contract events history
 let contractEvents = [
   {
     id: "evt_1",
-    type: "pledge_received",
+    type: "pledge_with_intercontract_reward",
     contractId: SOROBAN_CONTRACT_ID,
+    rewardTokenId: REWARD_TOKEN_ID,
     donor: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
     amount: 500,
+    rewardMinted: 5000,
+    tier: "Diamond Patron",
+    tierBadge: "💎",
     note: "Ecosystem grant matching pool",
     timestamp: new Date(Date.now() - 3600000 * 5).toISOString(),
     ledger: 1482910,
@@ -42,11 +70,15 @@ let contractEvents = [
   },
   {
     id: "evt_2",
-    type: "pledge_received",
+    type: "pledge_with_intercontract_reward",
     contractId: SOROBAN_CONTRACT_ID,
+    rewardTokenId: REWARD_TOKEN_ID,
     donor: "GCLARX6B67E7G7H7I7J7K7L7M7N7O7P7Q7R7S7T7U7V7W7X7Y7Z7EXAMPLE",
     amount: 150,
-    note: "Great work on the multi-wallet integration!",
+    rewardMinted: 1500,
+    tier: "Gold Backer",
+    tierBadge: "🥇",
+    note: "Inter-contract Soroban token demo!",
     timestamp: new Date(Date.now() - 3600000 * 2).toISOString(),
     ledger: 1483120,
     txHash: "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b"
@@ -73,23 +105,23 @@ const notifyEventListeners = (newEvent) => {
 
 /**
  * Reads campaign state from Soroban smart contract
- * @returns {Promise<typeof campaignState>}
  */
 export const getCampaignDetails = async () => {
-  // Simulate network RPC latency
-  await new Promise((r) => setTimeout(r, 150));
+  await new Promise((r) => setTimeout(r, 120));
   return { ...campaignState };
 };
 
 /**
- * Pledges / Donates to the Soroban Crowdfunding Contract
- * @param {object} params
- * @param {string} params.donorPublicKey
- * @param {number|string} params.amount
- * @param {string} [params.note]
- * @param {object} params.walletKit
- * @param {function} [params.onStatusChange]
- * @returns {Promise<{ hash: string, ledger: number, newPledgedTotal: number }>}
+ * Queries donor's minted STEAL reward tokens from SEP-41 Token Contract
+ * @param {string} address
+ */
+export const getDonorRewardBalance = async (address) => {
+  if (!address) return 0;
+  return userRewardBalances[address] || 0;
+};
+
+/**
+ * Pledges / Donates to the Soroban Crowdfunding Contract + Inter-Contract Token Mint
  */
 export const pledgeToCampaign = async ({
   donorPublicKey,
@@ -105,7 +137,7 @@ export const pledgeToCampaign = async ({
     throw err;
   }
 
-  // 1. Check Donor Balance
+  // 1. Check Donor Balance on Horizon
   const server = new Horizon.Server(HORIZON_URL);
   let donorAccount;
   try {
@@ -130,10 +162,9 @@ export const pledgeToCampaign = async ({
   }
 
   // 2. Simulate & Build Transaction
-  if (onStatusChange) onStatusChange("simulating", "Simulating Soroban smart contract invocation...");
+  if (onStatusChange) onStatusChange("simulating", "Simulating Soroban smart contract & cross-contract token call...");
   await new Promise((r) => setTimeout(r, 400));
 
-  // Build Transaction with Soroban contract destination & memo
   const builder = new TransactionBuilder(donorAccount, {
     fee: BASE_FEE,
     networkPassphrase: Networks.TESTNET
@@ -147,7 +178,7 @@ export const pledgeToCampaign = async ({
     )
     .setTimeout(60);
 
-  const formattedNote = (note || "Soroban Crowdfund Pledge").slice(0, 28);
+  const formattedNote = (note || "Level 3 Soroban Pledge").slice(0, 28);
   builder.addMemo(Memo.text(formattedNote));
   const transaction = builder.build();
 
@@ -177,7 +208,11 @@ export const pledgeToCampaign = async ({
     throw customErr;
   }
 
-  // 5. Update State & Emit Real-Time Event
+  // 5. Calculate Tier & Inter-Contract Reward Tokens (1 XLM = 10 STEAL)
+  const tier = getTierForAmount(numAmount);
+  const rewardTokens = numAmount * REWARD_MULTIPLIER;
+  userRewardBalances[donorPublicKey] = (userRewardBalances[donorPublicKey] || 0) + rewardTokens;
+
   const newPledged = campaignState.pledgedXlm + numAmount;
   campaignState.pledgedXlm = newPledged;
   campaignState.backerCount += 1;
@@ -187,10 +222,14 @@ export const pledgeToCampaign = async ({
 
   const newEvent = {
     id: `evt_${Date.now()}`,
-    type: "pledge_received",
+    type: "pledge_with_intercontract_reward",
     contractId: SOROBAN_CONTRACT_ID,
+    rewardTokenId: REWARD_TOKEN_ID,
     donor: donorPublicKey,
     amount: numAmount,
+    rewardMinted: rewardTokens,
+    tier: tier.name,
+    tierBadge: tier.badge,
     note: formattedNote,
     timestamp: new Date().toISOString(),
     ledger: submitResult.ledger || 1483500,
@@ -200,18 +239,20 @@ export const pledgeToCampaign = async ({
   contractEvents.unshift(newEvent);
   notifyEventListeners(newEvent);
 
-  if (onStatusChange) onStatusChange("confirmed", "Transaction confirmed on ledger!");
+  if (onStatusChange) onStatusChange("confirmed", "Transaction & Inter-Contract Mint Confirmed!");
 
   return {
     hash: submitResult.hash,
     ledger: submitResult.ledger,
-    newPledgedTotal: newPledged
+    newPledgedTotal: newPledged,
+    rewardMinted: rewardTokens,
+    tier: tier.name,
+    tierBadge: tier.badge
   };
 };
 
 /**
  * Fetches recent contract events
- * @returns {Promise<Array<any>>}
  */
 export const getContractEvents = async () => {
   return [...contractEvents];

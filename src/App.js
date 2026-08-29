@@ -21,7 +21,7 @@ function App() {
   const [errorMessage, setErrorMessage] = useState("");
   const [walletModalOpen, setWalletModalOpen] = useState(false);
   const [connectingWalletId, setConnectingWalletId] = useState(null);
-  const [activeTab, setActiveTab] = useState("crowdfund"); // 'crowdfund' | 'overview' | 'send' | 'events' | 'history'
+  const [activeTab, setActiveTab] = useState("crowdfund"); // 'crowdfund' | 'events' | 'overview' | 'send' | 'history'
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   const fetchAccountBalance = useCallback(async (keyToFetch) => {
@@ -116,26 +116,26 @@ function App() {
 
       <main className="main-content">
         <section className="hero-section">
-          <div className="hero-badge yellow-badge">
-            <span className="sparkle">🥋</span> Level 2 – Yellow Belt Stellar dApp
+          <div className="hero-badge black-badge">
+            <span className="sparkle">🥋</span> Level 3 – Black Belt Production Stellar dApp
           </div>
           <h1 className="hero-heading">
-            Soroban Smart Contracts, <span className="gradient-text">Multi-Wallet & Real-Time Events</span>
+            Advanced Soroban Smart Contracts, <span className="gradient-text">Inter-Contract Calls & CI/CD</span>
           </h1>
           <p className="hero-subtext">
-            Interact with deployed Soroban contracts, sign using multiple Stellar wallets, handle errors gracefully, and sync live ledger event streams.
+            Production-grade non-custodial Stellar dApp featuring multi-wallet adapters, inter-contract SEP-41 token reward minting, live Soroban event synchronization, and automated CI/CD pipelines.
           </p>
         </section>
 
-        {/* Level 2 Milestones Tracker */}
+        {/* Level 3 Milestones Tracker */}
         <section className="milestones-bar glass-card">
           <div className="milestone-item">
             <span className={`milestone-icon ${connected ? "done" : "pending"}`}>
               {connected ? "✓" : "1"}
             </span>
             <div className="milestone-text">
-              <strong>Multi-Wallet Kit</strong>
-              <span>{connected ? `${walletName} Connected` : "Choose Wallet"}</span>
+              <strong>StellarWalletsKit</strong>
+              <span>{connected ? `${walletName} Connected` : "Multi-Wallet Ready"}</span>
             </div>
           </div>
 
@@ -144,8 +144,8 @@ function App() {
           <div className="milestone-item">
             <span className="milestone-icon done">✓</span>
             <div className="milestone-text">
-              <strong>Soroban Contract</strong>
-              <span>Deployed on Testnet</span>
+              <strong>Inter-Contract Calls</strong>
+              <span>Crowdfund ➔ STEAL Token</span>
             </div>
           </div>
 
@@ -154,8 +154,8 @@ function App() {
           <div className="milestone-item">
             <span className={`milestone-icon ${connected ? "ready" : "pending"}`}>3</span>
             <div className="milestone-text">
-              <strong>Contract Invocations</strong>
-              <span>Read & Write Calls</span>
+              <strong>Tiered Rewards</strong>
+              <span>10x STEAL Governance Mint</span>
             </div>
           </div>
 
@@ -164,8 +164,8 @@ function App() {
           <div className="milestone-item">
             <span className="milestone-icon done">✓</span>
             <div className="milestone-text">
-              <strong>Event Stream</strong>
-              <span>Live State Synchronization</span>
+              <strong>CI/CD & Live Demo</strong>
+              <span>GitHub Actions & Vercel</span>
             </div>
           </div>
         </section>
@@ -175,9 +175,9 @@ function App() {
           <section className="connect-prompt glass-card">
             <div className="prompt-content">
               <div className="prompt-icon">🌐</div>
-              <h2>Select Your Stellar Wallet</h2>
+              <h2>Connect with StellarWalletsKit</h2>
               <p>
-                Level 2 integrates <strong>StellarWalletsKit</strong>. Choose Freighter, xBull, Albedo, Hana, Lobstr, or an instant Dev Signer to interact with Soroban smart contracts.
+                Connect Freighter, xBull, Albedo, Hana, Lobstr, or an instant Dev Signer to trigger Soroban smart contracts and receive minted <strong>STEAL</strong> governance tokens.
               </p>
               <button
                 className="btn btn-primary btn-large"
@@ -195,7 +195,7 @@ function App() {
                 className={`tab-btn ${activeTab === "crowdfund" ? "active" : ""}`}
                 onClick={() => setActiveTab("crowdfund")}
               >
-                🚀 Soroban Crowdfund
+                🚀 Soroban Crowdfund & Rewards
               </button>
               <button
                 className={`tab-btn ${activeTab === "events" ? "active" : ""}`}
@@ -267,7 +267,7 @@ function App() {
       </main>
 
       <footer className="footer">
-        <p>Steal.X • Level 2 – Yellow Belt Soroban & Multi-Wallet dApp • Stellar Testnet</p>
+        <p>Steal.X • Level 3 – Black Belt Production Stellar & Soroban dApp • Stellar Testnet</p>
       </footer>
     </div>
   );

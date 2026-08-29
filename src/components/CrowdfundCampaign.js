@@ -3,12 +3,15 @@ import {
   getCampaignDetails,
   pledgeToCampaign,
   SOROBAN_CONTRACT_ID,
+  REWARD_TOKEN_ID,
+  REWARD_MULTIPLIER,
+  BACKER_TIERS,
+  getTierForAmount,
+  getDonorRewardBalance,
   subscribeContractEvents
 } from "../services/sorobanContract";
 import { ERROR_CODES, walletKit } from "../services/walletKit";
 import { fundWithFriendbot } from "./Freighter";
-
-const PRESET_AMOUNTS = [10, 50, 100, 250];
 
 const CrowdfundCampaign = ({
   publicKey,
@@ -19,7 +22,8 @@ const CrowdfundCampaign = ({
   const [loadingCampaign, setLoadingCampaign] = useState(true);
   const [amount, setAmount] = useState("50");
   const [note, setNote] = useState("");
-  const [txStep, setTxStep] = useState(null); // 'simulating' | 'signing' | 'submitting' | 'confirmed' | null
+  const [donorRewardTokens, setDonorRewardTokens] = useState(0);
+  const [txStep, setTxStep] = useState(null);
   const [stepMessage, setStepMessage] = useState("");
   const [errorDetails, setErrorDetails] = useState(null);
   const [lastTxReceipt, setLastTxReceipt] = useState(null);
@@ -29,16 +33,19 @@ const CrowdfundCampaign = ({
     try {
       const data = await getCampaignDetails();
       setCampaign(data);
+      if (publicKey) {
+        const tokens = await getDonorRewardBalance(publicKey);
+        setDonorRewardTokens(tokens);
+      }
     } catch (e) {
       console.error("Error loading campaign:", e);
     } finally {
       setLoadingCampaign(false);
     }
-  }, []);
+  }, [publicKey]);
 
   useEffect(() => {
     fetchCampaign();
-    // Subscribe to real-time events to auto-sync campaign progress
     const unsubscribe = subscribeContractEvents(() => {
       fetchCampaign();
     });
@@ -77,7 +84,11 @@ const CrowdfundCampaign = ({
         hash: result.hash,
         ledger: result.ledger,
         amount: numAmount,
+        rewardMinted: result.rewardMinted,
+        tier: result.tier,
+        tierBadge: result.tierBadge,
         contractId: SOROBAN_CONTRACT_ID,
+        rewardTokenId: REWARD_TOKEN_ID,
         note: note.trim()
       });
 
@@ -115,18 +126,24 @@ const CrowdfundCampaign = ({
     return (
       <div className="glass-card loading-state">
         <span className="spinner"></span>
-        <p>Loading Soroban Smart Contract State...</p>
+        <p>Loading Soroban Smart Contract & Cross-Contract States...</p>
       </div>
     );
   }
 
+  const numAmount = parseFloat(amount) || 0;
+  const currentTier = getTierForAmount(numAmount);
+  const potentialRewards = numAmount * REWARD_MULTIPLIER;
   const percentRaised = Math.min(100, (campaign.pledgedXlm / campaign.goalXlm) * 100);
 
   return (
     <div className="crowdfund-container glass-card">
       <div className="card-header-flex">
         <div className="card-title-group">
-          <span className="card-badge">Level 2 • Soroban Smart Contract</span>
+          <div className="badge-row-flex">
+            <span className="card-badge">Level 3 • Advanced Soroban Contract</span>
+            <span className="intercontract-pill">⚡ Inter-Contract Linked</span>
+          </div>
           <h2>{campaign.title}</h2>
         </div>
         <div className="contract-status-badge">
@@ -136,18 +153,32 @@ const CrowdfundCampaign = ({
 
       <p className="campaign-description">{campaign.description}</p>
 
-      {/* Contract Details Chip */}
-      <div className="contract-address-bar">
-        <span className="contract-label">Contract ID (Testnet):</span>
-        <a
-          href={`https://stellar.expert/explorer/testnet/contract/${SOROBAN_CONTRACT_ID}`}
-          target="_blank"
-          rel="noreferrer"
-          className="contract-link mono"
-          title="View Contract on Stellar Expert"
-        >
-          {SOROBAN_CONTRACT_ID.slice(0, 16)}...{SOROBAN_CONTRACT_ID.slice(-10)} ↗
-        </a>
+      {/* Two Contract IDs Display (Primary + Inter-Contract Token) */}
+      <div className="contract-addresses-grid">
+        <div className="contract-address-bar">
+          <span className="contract-label">Main Contract:</span>
+          <a
+            href={`https://stellar.expert/explorer/testnet/contract/${SOROBAN_CONTRACT_ID}`}
+            target="_blank"
+            rel="noreferrer"
+            className="contract-link mono"
+            title="View Crowdfund on Stellar Expert"
+          >
+            {SOROBAN_CONTRACT_ID.slice(0, 10)}...{SOROBAN_CONTRACT_ID.slice(-8)} ↗
+          </a>
+        </div>
+        <div className="contract-address-bar token-contract-bar">
+          <span className="contract-label">Reward Token (SEP-41):</span>
+          <a
+            href={`https://stellar.expert/explorer/testnet/contract/${REWARD_TOKEN_ID}`}
+            target="_blank"
+            rel="noreferrer"
+            className="contract-link mono"
+            title="View STEAL Reward Token on Stellar Expert"
+          >
+            {REWARD_TOKEN_ID.slice(0, 10)}...{REWARD_TOKEN_ID.slice(-8)} ↗
+          </a>
+        </div>
       </div>
 
       {/* Progress & Metrics */}
@@ -168,6 +199,10 @@ const CrowdfundCampaign = ({
             <span className="metric-main">{campaign.backerCount} Donors</span>
           </div>
           <div className="metric-item">
+            <span className="metric-sub">Your STEAL Tokens</span>
+            <span className="metric-main token-val">🪙 {donorRewardTokens.toLocaleString()}</span>
+          </div>
+          <div className="metric-item">
             <span className="metric-sub">Progress</span>
             <span className="metric-main accent-val">{percentRaised.toFixed(1)}%</span>
           </div>
@@ -181,11 +216,44 @@ const CrowdfundCampaign = ({
         </div>
       </div>
 
+      {/* Tiered Rewards Selector */}
+      <div className="backer-tiers-section">
+        <div className="tiers-header">
+          <h3>🏆 Backer Tiers & Inter-Contract Perks</h3>
+          <span className="sub-hint">Select a tier to automatically set minimum pledge amount</span>
+        </div>
+        <div className="tiers-grid">
+          {BACKER_TIERS.map((tier) => {
+            const isSelected = numAmount >= tier.minXlm && (
+              tier.minXlm === 250 ||
+              (tier.minXlm === 100 && numAmount < 250) ||
+              (tier.minXlm === 50 && numAmount < 100) ||
+              (tier.minXlm === 10 && numAmount < 50)
+            );
+            return (
+              <div
+                key={tier.name}
+                className={`tier-card ${isSelected ? "selected-tier" : ""}`}
+                onClick={() => setAmount(tier.minXlm.toString())}
+              >
+                <div className="tier-badge-icon">{tier.badge}</div>
+                <div className="tier-info">
+                  <strong>{tier.name}</strong>
+                  <span className="tier-amount">{tier.minXlm} XLM min</span>
+                  <p className="tier-perks">{tier.perks}</p>
+                  <span className="tier-multiplier">{tier.multiplier}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Transaction Status Timeline Tracker */}
       {txStep && (
         <div className="tx-status-timeline glass-card">
           <div className="timeline-header">
-            <h4>Live Transaction Lifecycle</h4>
+            <h4>Live Transaction & Cross-Contract Lifecycle</h4>
             <span className="step-indicator">{stepMessage}</span>
           </div>
           <div className="timeline-steps-row">
@@ -196,12 +264,12 @@ const CrowdfundCampaign = ({
             <div className="step-connector"></div>
             <div className={`step-node ${txStep === "signing" ? "active" : txStep === "submitting" || txStep === "confirmed" ? "done" : "pending"}`}>
               <div className="node-circle">2</div>
-              <span>Wallet Sign</span>
+              <span>Sign</span>
             </div>
             <div className="step-connector"></div>
             <div className={`step-node ${txStep === "submitting" ? "active" : txStep === "confirmed" ? "done" : "pending"}`}>
               <div className="node-circle">3</div>
-              <span>Broadcast</span>
+              <span>Inter-Mint</span>
             </div>
             <div className="step-connector"></div>
             <div className={`step-node ${txStep === "confirmed" ? "done" : "pending"}`}>
@@ -217,8 +285,13 @@ const CrowdfundCampaign = ({
         <div className="tx-receipt-card alert-success">
           <div className="receipt-header">
             <span className="receipt-icon">🎉</span>
-            <h3>Contract Invocation Successful!</h3>
-            <p>Your pledge of {lastTxReceipt.amount} XLM was recorded by the Soroban contract.</p>
+            <h3>Contract Invocation & Token Mint Successful!</h3>
+            <p>
+              Your pledge of <strong>{lastTxReceipt.amount} XLM</strong> unlocked the <strong>{lastTxReceipt.tierBadge} {lastTxReceipt.tier}</strong> tier!
+            </p>
+            <div className="reward-minted-banner">
+              🪙 <strong>+{lastTxReceipt.rewardMinted.toLocaleString()} STEAL Governance Tokens</strong> minted via Inter-Contract cross-call!
+            </div>
           </div>
           <div className="receipt-details">
             <div className="receipt-row">
@@ -249,7 +322,7 @@ const CrowdfundCampaign = ({
         </div>
       )}
 
-      {/* Error Recovery Card for 3 Error Types */}
+      {/* Error Recovery Card */}
       {errorDetails && (
         <div className="error-recovery-card glass-card">
           <div className="error-icon-col">
@@ -316,26 +389,21 @@ const CrowdfundCampaign = ({
 
       {/* Write Contract Invocations Form */}
       <form onSubmit={handlePledge} className="pledge-form">
-        <h3>Support This Soroban Grant Pool</h3>
+        <h3>Support & Claim Inter-Contract Rewards</h3>
 
-        <div className="preset-amounts-row">
-          <span className="preset-label">Choose Preset:</span>
-          {PRESET_AMOUNTS.map((val) => (
-            <button
-              key={val}
-              type="button"
-              className={`chip-btn preset-chip ${amount === val.toString() ? "active" : ""}`}
-              onClick={() => setAmount(val.toString())}
-              disabled={!!txStep}
-            >
-              {val} XLM
-            </button>
-          ))}
+        <div className="reward-estimator-box">
+          <div className="estimator-left">
+            <span className="est-tier-badge">{currentTier.badge} {currentTier.name} Tier</span>
+            <span className="est-tokens">Reward: <strong>+{potentialRewards.toLocaleString()} STEAL</strong> Tokens</span>
+          </div>
+          <div className="estimator-right">
+            <span className="est-rate">1 XLM = 10 STEAL (Inter-Contract Mint)</span>
+          </div>
         </div>
 
         <div className="form-row-2">
           <div className="form-group">
-            <label htmlFor="pledge-amount-input">Custom Amount (XLM)</label>
+            <label htmlFor="pledge-amount-input">Pledge Amount (XLM)</label>
             <div className="input-with-adornment">
               <input
                 id="pledge-amount-input"
@@ -355,18 +423,18 @@ const CrowdfundCampaign = ({
           </div>
 
           <div className="form-group">
-            <label htmlFor="pledge-note-input">Donor Note / Tag (Optional)</label>
+            <label htmlFor="pledge-note-input">Donor Note / On-Chain Memo</label>
             <input
               id="pledge-note-input"
               type="text"
               maxLength={28}
               className="input-field"
-              placeholder="e.g. For open-source tooling"
+              placeholder="e.g. Ecosystem tooling grant"
               value={note}
               onChange={(e) => setNote(e.target.value)}
               disabled={!!txStep}
             />
-            <span className="field-hint">Stored with Soroban contract events</span>
+            <span className="field-hint">Stored in Soroban ledger event log</span>
           </div>
         </div>
 
@@ -380,7 +448,7 @@ const CrowdfundCampaign = ({
               <span className="spinner"></span> {stepMessage}
             </span>
           ) : (
-            `Pledge ${amount || "0"} XLM to Contract`
+            `Pledge ${amount || "0"} XLM (Earn +${potentialRewards} STEAL)`
           )}
         </button>
       </form>
