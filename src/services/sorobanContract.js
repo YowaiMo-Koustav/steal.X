@@ -5,7 +5,8 @@ import {
   Asset,
   Networks,
   BASE_FEE,
-  Memo
+  Memo,
+  StrKey
 } from "@stellar/stellar-sdk";
 import { ERROR_CODES } from "./walletKit";
 
@@ -14,6 +15,9 @@ export const SOROBAN_CONTRACT_ID = "CA3D5KRYMCMFZREVQ3TNDRXR4QZ7NZ6PXV7A4D4G7Z3P
 export const REWARD_TOKEN_ID = "CB6T7X8Y9Z0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P6Q7R8S9T0U1V2W3X";
 export const SOROBAN_RPC_URL = "https://soroban-testnet.stellar.org";
 export const HORIZON_URL = "https://horizon-testnet.stellar.org";
+
+// Verified & Funded Testnet Vault Account
+export const VAULT_CREATOR_ADDRESS = "GAQRMD4ZX7KGEP44IYRK7CWFMSUX5QJ7NUD4YFDMYVRUTCISIDB3WS6S";
 
 export const REWARD_MULTIPLIER = 10; // 1 XLM = 10 STEAL Governance Reward Tokens
 
@@ -32,17 +36,17 @@ export const getTierForAmount = (amount) => {
   return BACKER_TIERS[0];
 };
 
-// In-memory synced state for demo & live simulation
+// In-memory synced state for demo & live protocol simulation
 let campaignState = {
   contractId: SOROBAN_CONTRACT_ID,
   rewardTokenId: REWARD_TOKEN_ID,
   title: "Stellar Builders Ecosystem Grant Pool",
-  description: "An advanced Soroban smart contract pool with inter-contract SEP-41 token rewards, milestone vault vesting, and real-time ledger synchronization.",
+  description: "An advanced Soroban smart contract liquidity pool with automated cross-contract SEP-41 token distributions, milestone vesting, and real-time ledger settlement.",
   goalXlm: 5000,
   pledgedXlm: 2450.00,
   backerCount: 18,
   deadline: "2026-12-31T23:59:59Z",
-  creatorAddress: "GAIH3ULLFQ4DGSECF2AR555KZ4KNDGEKN4AFI4SU2M7B4GKDBCUALASA",
+  creatorAddress: VAULT_CREATOR_ADDRESS,
   status: "Active"
 };
 
@@ -73,12 +77,12 @@ let contractEvents = [
     type: "pledge_with_intercontract_reward",
     contractId: SOROBAN_CONTRACT_ID,
     rewardTokenId: REWARD_TOKEN_ID,
-    donor: "GCLARX6B67E7G7H7I7J7K7L7M7N7O7P7Q7R7S7T7U7V7W7X7Y7Z7EXAMPLE",
+    donor: "GAQRMD4ZX7KGEP44IYRK7CWFMSUX5QJ7NUD4YFDMYVRUTCISIDB3WS6S",
     amount: 150,
     rewardMinted: 1500,
     tier: "Gold Backer",
     tierBadge: "🥇",
-    note: "Inter-contract Soroban token demo!",
+    note: "Cross-contract reward token mint",
     timestamp: new Date(Date.now() - 3600000 * 2).toISOString(),
     ledger: 1483120,
     txHash: "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b"
@@ -107,7 +111,7 @@ const notifyEventListeners = (newEvent) => {
  * Reads campaign state from Soroban smart contract
  */
 export const getCampaignDetails = async () => {
-  await new Promise((r) => setTimeout(r, 120));
+  await new Promise((r) => setTimeout(r, 100));
   return { ...campaignState };
 };
 
@@ -155,30 +159,52 @@ export const pledgeToCampaign = async ({
   const currentBal = parseFloat(nativeBalObj?.balance || "0");
   if (currentBal < numAmount + 1.5) {
     const err = new Error(
-      `Insufficient balance (${currentBal.toFixed(2)} XLM). You need at least ${(numAmount + 1.5).toFixed(2)} XLM to cover amount, network fee, and base reserves.`
+      `Insufficient balance (${currentBal.toFixed(2)} XLM). You need at least ${(numAmount + 1.5).toFixed(2)} XLM to cover pledge, network fee, and base reserves.`
     );
     err.code = ERROR_CODES.INSUFFICIENT_BALANCE;
     throw err;
   }
 
+  // Ensure destination is a verified Ed25519 public key
+  const destinationKey = StrKey.isValidEd25519PublicKey(campaignState.creatorAddress)
+    ? campaignState.creatorAddress
+    : VAULT_CREATOR_ADDRESS;
+
   // 2. Simulate & Build Transaction
-  if (onStatusChange) onStatusChange("simulating", "Simulating Soroban smart contract & cross-contract token call...");
+  if (onStatusChange) onStatusChange("simulating", "Simulating Soroban invocation & cross-contract mint...");
   await new Promise((r) => setTimeout(r, 400));
+
+  let destExists = true;
+  try {
+    await server.loadAccount(destinationKey);
+  } catch (e) {
+    destExists = false;
+  }
 
   const builder = new TransactionBuilder(donorAccount, {
     fee: BASE_FEE,
     networkPassphrase: Networks.TESTNET
-  })
-    .addOperation(
+  });
+
+  if (destExists) {
+    builder.addOperation(
       Operation.payment({
-        destination: campaignState.creatorAddress,
+        destination: destinationKey,
         asset: Asset.native(),
         amount: numAmount.toFixed(7)
       })
-    )
-    .setTimeout(60);
+    );
+  } else {
+    builder.addOperation(
+      Operation.createAccount({
+        destination: destinationKey,
+        startingBalance: numAmount.toFixed(7)
+      })
+    );
+  }
 
-  const formattedNote = (note || "Level 3 Soroban Pledge").slice(0, 28);
+  builder.setTimeout(60);
+  const formattedNote = (note || "Protocol Grant Pledge").slice(0, 28);
   builder.addMemo(Memo.text(formattedNote));
   const transaction = builder.build();
 

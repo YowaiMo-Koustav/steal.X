@@ -89,6 +89,8 @@ function App() {
 
   return (
     <div className="App">
+      {/* Aptos-inspired ambient grid matrix & glowing background lights */}
+      <div className="grid-matrix-bg"></div>
       <div className="ambient-background">
         <div className="ambient-orb orb-1"></div>
         <div className="ambient-orb orb-2"></div>
@@ -115,57 +117,90 @@ function App() {
       />
 
       <main className="main-content">
+        {/* Protocol Hero Section */}
         <section className="hero-section">
-          <div className="hero-badge black-badge">
-            <span className="sparkle">🥋</span> Level 3 – Black Belt Production Stellar dApp
+          <div className="protocol-status-badge">
+            <span className="pulsing-beacon"></span>
+            <span className="badge-text">Protocol Live on Stellar Testnet</span>
           </div>
+
           <h1 className="hero-heading">
-            Advanced Soroban Smart Contracts, <span className="gradient-text">Inter-Contract Calls & CI/CD</span>
+            Decentralized Funding & <span className="gradient-text">Governance Vaults</span> on Soroban
           </h1>
           <p className="hero-subtext">
-            Production-grade non-custodial Stellar dApp featuring multi-wallet adapters, inter-contract SEP-41 token reward minting, live Soroban event synchronization, and automated CI/CD pipelines.
+            Non-custodial multi-wallet liquidity protocol with automated cross-contract SEP-41 token distributions, real-time ledger settlement, and verifiable event streams.
           </p>
+
+          {/* Protocol Metric Pills */}
+          <div className="hero-stats-ticker">
+            <div className="stat-pill">
+              <span className="stat-dot"></span>
+              <span className="stat-label">Smart Contracts</span>
+              <strong>Soroban Rust</strong>
+            </div>
+            <div className="stat-pill">
+              <span className="stat-dot cyan"></span>
+              <span className="stat-label">Governance Token</span>
+              <strong>SEP-41 STEAL</strong>
+            </div>
+            <div className="stat-pill">
+              <span className="stat-dot green"></span>
+              <span className="stat-label">Settlement</span>
+              <strong>~5s Finality</strong>
+            </div>
+            <div className="stat-pill">
+              <span className="stat-dot purple"></span>
+              <span className="stat-label">Security</span>
+              <strong>Non-Custodial</strong>
+            </div>
+          </div>
         </section>
 
-        {/* Level 3 Milestones Tracker */}
-        <section className="milestones-bar glass-card">
-          <div className="milestone-item">
-            <span className={`milestone-icon ${connected ? "done" : "pending"}`}>
-              {connected ? "✓" : "1"}
-            </span>
-            <div className="milestone-text">
+        {/* Feature Highlights Banner */}
+        <section className="protocol-features-bar glass-card">
+          <div className="feature-item">
+            <div className="feature-icon-wrap">
+              <span className="feature-icon">🌐</span>
+            </div>
+            <div className="feature-text">
               <strong>StellarWalletsKit</strong>
-              <span>{connected ? `${walletName} Connected` : "Multi-Wallet Ready"}</span>
+              <span>{connected ? `${walletName} Active` : "Universal Multi-Wallet"}</span>
             </div>
           </div>
 
-          <div className="milestone-divider"></div>
+          <div className="feature-divider"></div>
 
-          <div className="milestone-item">
-            <span className="milestone-icon done">✓</span>
-            <div className="milestone-text">
-              <strong>Inter-Contract Calls</strong>
-              <span>Crowdfund ➔ STEAL Token</span>
+          <div className="feature-item">
+            <div className="feature-icon-wrap">
+              <span className="feature-icon">⚡</span>
+            </div>
+            <div className="feature-text">
+              <strong>Cross-Contract Calls</strong>
+              <span>Crowdfund ➔ Token Mint</span>
             </div>
           </div>
 
-          <div className="milestone-divider"></div>
+          <div className="feature-divider"></div>
 
-          <div className="milestone-item">
-            <span className={`milestone-icon ${connected ? "ready" : "pending"}`}>3</span>
-            <div className="milestone-text">
-              <strong>Tiered Rewards</strong>
-              <span>10x STEAL Governance Mint</span>
+          <div className="feature-item">
+            <div className="feature-icon-wrap">
+              <span className="feature-icon">🏆</span>
+            </div>
+            <div className="feature-text">
+              <strong>Tiered Governance</strong>
+              <span>10x Reward Multiplier</span>
             </div>
           </div>
 
-          <div className="milestone-divider"></div>
+          <div className="feature-divider"></div>
 
-          <div className="milestone-item">
-            <span className="milestone-icon done">✓</span>
-            <div className="milestone-text">
-              <strong>CI/CD & Live Demo</strong>
-              <span>GitHub Actions & Vercel</span>
+          <div className="feature-item">
+            <div className="feature-icon-wrap">
+              <span className="feature-icon">📡</span>
+            </div>
+            <div className="feature-text">
+              <strong>RPC Event Stream</strong>
+              <span>Real-Time State Sync</span>
             </div>
           </div>
         </section>
@@ -173,17 +208,18 @@ function App() {
         {/* Not Connected Prompt */}
         {!connected ? (
           <section className="connect-prompt glass-card">
+            <div className="prompt-glow-halo"></div>
             <div className="prompt-content">
-              <div className="prompt-icon">🌐</div>
-              <h2>Connect with StellarWalletsKit</h2>
+              <div className="prompt-icon">✦</div>
+              <h2>Connect Your Web3 Wallet</h2>
               <p>
-                Connect Freighter, xBull, Albedo, Hana, Lobstr, or an instant Dev Signer to trigger Soroban smart contracts and receive minted <strong>STEAL</strong> governance tokens.
+                Connect Freighter, xBull, Albedo, Hana, Lobstr, or an instant in-browser Dev Signer to interact with Soroban smart contracts and receive minted <strong>STEAL</strong> governance tokens.
               </p>
               <button
                 className="btn btn-primary btn-large"
                 onClick={() => setWalletModalOpen(true)}
               >
-                Choose & Connect Wallet
+                <span className="btn-sparkle">✦</span> Connect Stellar Wallet
               </button>
             </div>
           </section>
@@ -195,7 +231,7 @@ function App() {
                 className={`tab-btn ${activeTab === "crowdfund" ? "active" : ""}`}
                 onClick={() => setActiveTab("crowdfund")}
               >
-                🚀 Soroban Crowdfund & Rewards
+                🚀 Grant Vault & Rewards
               </button>
               <button
                 className={`tab-btn ${activeTab === "events" ? "active" : ""}`}
@@ -207,19 +243,19 @@ function App() {
                 className={`tab-btn ${activeTab === "overview" ? "active" : ""}`}
                 onClick={() => setActiveTab("overview")}
               >
-                📊 Account & Faucet
+                📊 Vault Account & Faucet
               </button>
               <button
                 className={`tab-btn ${activeTab === "send" ? "active" : ""}`}
                 onClick={() => setActiveTab("send")}
               >
-                💸 Send XLM Payment
+                💸 Payment Terminal
               </button>
               <button
                 className={`tab-btn ${activeTab === "history" ? "active" : ""}`}
                 onClick={() => setActiveTab("history")}
               >
-                📜 Ledger Activity
+                📜 Ledger Explorer
               </button>
             </div>
 
@@ -267,7 +303,17 @@ function App() {
       </main>
 
       <footer className="footer">
-        <p>Steal.X • Level 3 – Black Belt Production Stellar & Soroban dApp • Stellar Testnet</p>
+        <div className="footer-content-wrap">
+          <div className="footer-brand">
+            <span className="logo-title">Steal<span className="logo-accent">.X</span></span>
+            <p>Decentralized Community Grant Pool & Governance Protocol • Stellar Testnet</p>
+          </div>
+          <div className="footer-links">
+            <a href="https://stellar.expert/explorer/testnet" target="_blank" rel="noreferrer">Stellar Expert ↗</a>
+            <a href="https://soroban-testnet.stellar.org" target="_blank" rel="noreferrer">Soroban RPC ↗</a>
+            <a href="https://github.com/YowaiMo-Koustav/steal.X" target="_blank" rel="noreferrer">GitHub ↗</a>
+          </div>
+        </div>
       </footer>
     </div>
   );

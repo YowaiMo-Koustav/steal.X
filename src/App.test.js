@@ -6,7 +6,7 @@ import * as stellarSdk from "@stellar/stellar-sdk";
 jest.mock("@stellar/freighter-api");
 jest.mock("@stellar/stellar-sdk");
 
-describe("Level 3 – Black Belt Production Stellar dApp", () => {
+describe("Steal.X • Production Soroban Protocol", () => {
   beforeEach(() => {
     freighterApi.isConnected.mockResolvedValue({ isConnected: true });
     freighterApi.isAllowed.mockResolvedValue({ isAllowed: true });
@@ -44,7 +44,7 @@ describe("Level 3 – Black Belt Production Stellar dApp", () => {
               ledger_attr: 1234567,
               created_at: "2026-08-29T12:00:00Z",
               operation_count: 1,
-              memo: "Level 3 Pledge"
+              memo: "Protocol Grant Pledge"
             }
           ]
         })
@@ -76,21 +76,21 @@ describe("Level 3 – Black Belt Production Stellar dApp", () => {
     );
   });
 
-  test("renders initial state with Level 3 Black Belt badges", () => {
+  test("renders initial protocol state with connection prompt", () => {
     render(<App />);
-    const levelTags = screen.getAllByText(/Level 3/i);
-    expect(levelTags.length).toBeGreaterThan(0);
+    const protocolHeading = screen.getByText(/Decentralized Funding & /i);
+    expect(protocolHeading).toBeInTheDocument();
 
-    const connectBtn = screen.getByRole("button", { name: /Connect Stellar Wallet/i });
-    expect(connectBtn).toBeInTheDocument();
+    const connectButtons = screen.getAllByRole("button", { name: /Connect (Stellar )?Wallet/i });
+    expect(connectButtons.length).toBeGreaterThan(0);
   });
 
   test("connects multi-wallet and loads Inter-Contract Crowdfund dashboard", async () => {
     render(<App />);
-    const connectBtn = screen.getByRole("button", { name: /Connect Stellar Wallet/i });
+    const connectButtons = screen.getAllByRole("button", { name: /Connect (Stellar )?Wallet/i });
 
     await act(async () => {
-      fireEvent.click(connectBtn);
+      fireEvent.click(connectButtons[0]);
     });
 
     expect(screen.getAllByText(/StellarWalletsKit/i).length).toBeGreaterThan(0);
@@ -100,22 +100,22 @@ describe("Level 3 – Black Belt Production Stellar dApp", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText(/Soroban Crowdfund & Rewards/i)).toBeInTheDocument();
+      expect(screen.getByText(/Grant Vault & Rewards/i)).toBeInTheDocument();
     });
 
     // Check dual contract cards & tiers
     await waitFor(() => {
-      expect(screen.getByText(/Inter-Contract Linked/i)).toBeInTheDocument();
-      expect(screen.getByText(/Backer Tiers & Inter-Contract Perks/i)).toBeInTheDocument();
+      expect(screen.getByText(/Cross-Contract Linked/i)).toBeInTheDocument();
+      expect(screen.getByText(/Backer Tiers & Cross-Contract Token Rewards/i)).toBeInTheDocument();
     });
   });
 
   test("interacts with pledge flow and triggers Inter-Contract STEAL token minting", async () => {
     render(<App />);
-    const connectBtn = screen.getByRole("button", { name: /Connect Stellar Wallet/i });
+    const connectButtons = screen.getAllByRole("button", { name: /Connect (Stellar )?Wallet/i });
 
     await act(async () => {
-      fireEvent.click(connectBtn);
+      fireEvent.click(connectButtons[0]);
     });
 
     const freighterOption = screen.getByText("Freighter", { selector: "strong" }).closest(".wallet-option-card");
@@ -142,10 +142,10 @@ describe("Level 3 – Black Belt Production Stellar dApp", () => {
     freighterApi.isConnected.mockResolvedValueOnce({ isConnected: false });
 
     render(<App />);
-    const connectBtn = screen.getByRole("button", { name: /Connect Stellar Wallet/i });
+    const connectButtons = screen.getAllByRole("button", { name: /Connect (Stellar )?Wallet/i });
 
     await act(async () => {
-      fireEvent.click(connectBtn);
+      fireEvent.click(connectButtons[0]);
     });
 
     const freighterOption = screen.getByText("Freighter", { selector: "strong" }).closest(".wallet-option-card");
@@ -162,10 +162,10 @@ describe("Level 3 – Black Belt Production Stellar dApp", () => {
     freighterApi.signTransaction.mockRejectedValueOnce(new Error("User declined transaction"));
 
     render(<App />);
-    const connectBtn = screen.getByRole("button", { name: /Connect Stellar Wallet/i });
+    const connectButtons = screen.getAllByRole("button", { name: /Connect (Stellar )?Wallet/i });
 
     await act(async () => {
-      fireEvent.click(connectBtn);
+      fireEvent.click(connectButtons[0]);
     });
 
     const freighterOption = screen.getByText("Freighter", { selector: "strong" }).closest(".wallet-option-card");
@@ -189,10 +189,10 @@ describe("Level 3 – Black Belt Production Stellar dApp", () => {
 
   test("navigates tabs to Live Activity Feed and Ledger Activity", async () => {
     render(<App />);
-    const connectBtn = screen.getByRole("button", { name: /Connect Stellar Wallet/i });
+    const connectButtons = screen.getAllByRole("button", { name: /Connect (Stellar )?Wallet/i });
 
     await act(async () => {
-      fireEvent.click(connectBtn);
+      fireEvent.click(connectButtons[0]);
     });
 
     const freighterOption = screen.getByText("Freighter", { selector: "strong" }).closest(".wallet-option-card");
