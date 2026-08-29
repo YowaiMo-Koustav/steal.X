@@ -1,5 +1,26 @@
 import '@testing-library/jest-dom';
 
+// Suppress expected console.error outputs from error handling tests
+const originalConsoleError = console.error;
+beforeAll(() => {
+  console.error = (...args) => {
+    if (
+      typeof args[0] === 'string' &&
+      (args[0].includes('Wallet connection error') ||
+        args[0].includes('Pledge failed') ||
+        args[0].includes('Error: User declined') ||
+        args[0].includes('Error: Freighter extension is not installed'))
+    ) {
+      return;
+    }
+    originalConsoleError(...args);
+  };
+});
+
+afterAll(() => {
+  console.error = originalConsoleError;
+});
+
 jest.mock('@stellar/freighter-api', () => ({
   isConnected: jest.fn().mockResolvedValue({ isConnected: true }),
   isAllowed: jest.fn().mockResolvedValue({ isAllowed: true }),
