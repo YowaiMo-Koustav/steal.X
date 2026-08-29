@@ -1,36 +1,34 @@
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
-import App from './App';
-import * as freighterApi from '@stellar/freighter-api';
-import * as stellarSdk from '@stellar/stellar-sdk';
+import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
+import App from "./App";
+import * as freighterApi from "@stellar/freighter-api";
+import * as stellarSdk from "@stellar/stellar-sdk";
 
-jest.mock('@stellar/freighter-api');
-jest.mock('@stellar/stellar-sdk');
+jest.mock("@stellar/freighter-api");
+jest.mock("@stellar/stellar-sdk");
 
-describe('Level 1 - White Belt Stellar dApp', () => {
+describe("Level 2 – Yellow Belt Stellar dApp", () => {
   beforeEach(() => {
-    // Setup Freighter mock responses
     freighterApi.isConnected.mockResolvedValue({ isConnected: true });
     freighterApi.isAllowed.mockResolvedValue({ isAllowed: true });
     freighterApi.setAllowed.mockResolvedValue({ isAllowed: true });
-    freighterApi.requestAccess.mockResolvedValue({ address: 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5' });
-    freighterApi.getAddress.mockResolvedValue({ address: 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5' });
+    freighterApi.requestAccess.mockResolvedValue({ address: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" });
+    freighterApi.getAddress.mockResolvedValue({ address: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" });
     freighterApi.getNetworkDetails.mockResolvedValue({
-      network: 'TESTNET',
-      networkUrl: 'https://horizon-testnet.stellar.org',
-      networkPassphrase: 'Test SDF Network ; September 2015'
+      network: "TESTNET",
+      networkUrl: "https://horizon-testnet.stellar.org",
+      networkPassphrase: "Test SDF Network ; September 2015"
     });
     freighterApi.signTransaction.mockResolvedValue({
-      signedTxXdr: 'AAAAAgAAAA...',
-      signerAddress: 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5'
+      signedTxXdr: "AAAAAgAAAA...",
+      signerAddress: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
     });
 
-    // Setup Stellar SDK Horizon Server mock
     stellarSdk.Horizon.Server.mockImplementation(() => ({
       loadAccount: jest.fn().mockResolvedValue({
-        balances: [{ asset_type: 'native', balance: '10000.00' }]
+        balances: [{ asset_type: "native", balance: "10000.00" }]
       }),
       submitTransaction: jest.fn().mockResolvedValue({
-        hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+        hash: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         ledger: 1234567,
         successful: true
       }),
@@ -41,58 +39,157 @@ describe('Level 1 - White Belt Stellar dApp', () => {
         call: jest.fn().mockResolvedValue({
           records: [
             {
-              id: 'tx1',
-              hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+              id: "tx1",
+              hash: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
               ledger_attr: 1234567,
-              created_at: '2026-08-29T12:00:00Z',
+              created_at: "2026-08-29T12:00:00Z",
               operation_count: 1,
-              memo: 'Level 1 Payment'
+              memo: "Soroban Pledge"
             }
           ]
         })
       })
     }));
 
+    stellarSdk.Asset.native = jest.fn(() => ({ isNative: () => true }));
+    stellarSdk.Operation.payment = jest.fn(() => ({}));
+    stellarSdk.Operation.createAccount = jest.fn(() => ({}));
+    stellarSdk.Memo.text = jest.fn(() => ({}));
+    stellarSdk.Networks = { TESTNET: "Test SDF Network ; September 2015" };
+    stellarSdk.BASE_FEE = "100";
+
+    stellarSdk.TransactionBuilder.mockImplementation(function() {
+      return {
+        addOperation: jest.fn().mockReturnThis(),
+        setTimeout: jest.fn().mockReturnThis(),
+        addMemo: jest.fn().mockReturnThis(),
+        build: jest.fn().mockReturnValue({ toXDR: () => "AAAAAgAAAA..." })
+      };
+    });
+    stellarSdk.TransactionBuilder.fromXDR = jest.fn().mockReturnValue({
+      sign: jest.fn(),
+      toXDR: () => "AAAAAgAAAA..."
+    });
+
     stellarSdk.StrKey.isValidEd25519PublicKey.mockImplementation((k) =>
-      Boolean(k && k.length === 56 && k.startsWith('G'))
+      Boolean(k && k.length === 56 && k.startsWith("G"))
     );
   });
 
-  test('renders initial unconnected state with Level 1 milestones', () => {
+  test("renders initial unconnected state with Level 2 Yellow Belt badges", () => {
     render(<App />);
-    const levelTags = screen.getAllByText(/Level 1/i);
+    const levelTags = screen.getAllByText(/Level 2/i);
     expect(levelTags.length).toBeGreaterThan(0);
 
-    const connectButtons = screen.getAllByRole('button', { name: /Connect Freighter Wallet/i });
-    expect(connectButtons.length).toBeGreaterThan(0);
+    const connectBtn = screen.getByRole("button", { name: /Connect Stellar Wallet/i });
+    expect(connectBtn).toBeInTheDocument();
   });
 
-  test('connects wallet, displays balance, tabs and interacts with Send Payment', async () => {
+  test("opens StellarWalletsKit modal and connects with Freighter", async () => {
     render(<App />);
-    const connectButtons = screen.getAllByRole('button', { name: /Connect Freighter Wallet/i });
+    const connectBtn = screen.getByRole("button", { name: /Connect Stellar Wallet/i });
 
     await act(async () => {
-      fireEvent.click(connectButtons[0]);
+      fireEvent.click(connectBtn);
+    });
+
+    // Check modal opened with wallet options
+    expect(screen.getAllByText(/StellarWalletsKit/i).length).toBeGreaterThan(0);
+    expect(screen.getByText("Freighter", { selector: "strong" })).toBeInTheDocument();
+    expect(screen.getByText("xBull Wallet", { selector: "strong" })).toBeInTheDocument();
+    expect(screen.getByText("Albedo", { selector: "strong" })).toBeInTheDocument();
+
+    // Select Freighter
+    const freighterOption = screen.getByText("Freighter", { selector: "strong" }).closest(".wallet-option-card");
+    await act(async () => {
+      fireEvent.click(freighterOption);
     });
 
     await waitFor(() => {
-      expect(screen.getByText(/Account & Faucet/i)).toBeInTheDocument();
+      expect(screen.getByText(/Soroban Crowdfund/i)).toBeInTheDocument();
     });
 
-    expect(screen.getByText(/Send XLM Payment/i)).toBeInTheDocument();
-    expect(screen.getByText(/Ledger Activity/i)).toBeInTheDocument();
+    // Check balance and smart contract view after load
+    await waitFor(() => {
+      expect(screen.getByText(/Stellar Builders Ecosystem Grant Pool/i)).toBeInTheDocument();
+    });
+    expect(screen.getByText(/Live Activity Feed/i)).toBeInTheDocument();
+  });
 
-    // Check balance display (10,000.00 XLM)
-    expect(screen.getAllByText(/10,000.00/i).length).toBeGreaterThan(0);
+  test("interacts with Soroban smart contract pledge flow", async () => {
+    render(<App />);
+    const connectBtn = screen.getByRole("button", { name: /Connect Stellar Wallet/i });
 
-    // Switch to Send XLM Payment tab
-    const sendTab = screen.getByText(/Send XLM Payment/i);
     await act(async () => {
-      fireEvent.click(sendTab);
+      fireEvent.click(connectBtn);
     });
 
-    expect(screen.getByLabelText(/Recipient Public Key/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Amount \(XLM\)/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Sign & Send with Freighter/i })).toBeInTheDocument();
+    const freighterOption = screen.getByText("Freighter", { selector: "strong" }).closest(".wallet-option-card");
+    await act(async () => {
+      fireEvent.click(freighterOption);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /Pledge 50 XLM to Contract/i })).toBeInTheDocument();
+    });
+
+    const pledgeBtn = screen.getByRole("button", { name: /Pledge 50 XLM to Contract/i });
+    await act(async () => {
+      fireEvent.click(pledgeBtn);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText(/Contract Invocation Successful/i)).toBeInTheDocument();
+    });
+  });
+
+  test("handles Error Type 1: Wallet Not Found gracefully", async () => {
+    freighterApi.isConnected.mockResolvedValueOnce({ isConnected: false });
+
+    render(<App />);
+    const connectBtn = screen.getByRole("button", { name: /Connect Stellar Wallet/i });
+
+    await act(async () => {
+      fireEvent.click(connectBtn);
+    });
+
+    const freighterOption = screen.getByText("Freighter", { selector: "strong" }).closest(".wallet-option-card");
+    await act(async () => {
+      fireEvent.click(freighterOption);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText(/Wallet not found/i)).toBeInTheDocument();
+    });
+  });
+
+  test("handles Error Type 2: User Signature Rejected gracefully", async () => {
+    freighterApi.signTransaction.mockRejectedValueOnce(new Error("User declined the transaction"));
+
+    render(<App />);
+    const connectBtn = screen.getByRole("button", { name: /Connect Stellar Wallet/i });
+
+    await act(async () => {
+      fireEvent.click(connectBtn);
+    });
+
+    const freighterOption = screen.getByText("Freighter", { selector: "strong" }).closest(".wallet-option-card");
+    await act(async () => {
+      fireEvent.click(freighterOption);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /Pledge 50 XLM to Contract/i })).toBeInTheDocument();
+    });
+
+    const pledgeBtn = screen.getByRole("button", { name: /Pledge 50 XLM to Contract/i });
+    await act(async () => {
+      fireEvent.click(pledgeBtn);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText(/Transaction Signature Rejected/i)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Retry Signature/i })).toBeInTheDocument();
+    });
   });
 });
