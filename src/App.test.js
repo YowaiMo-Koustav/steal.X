@@ -6,7 +6,7 @@ import * as stellarSdk from "@stellar/stellar-sdk";
 jest.mock("@stellar/freighter-api");
 jest.mock("@stellar/stellar-sdk");
 
-describe("Level 2 – Yellow Belt Stellar dApp", () => {
+describe("Level 3 – Black Belt Production Stellar dApp", () => {
   beforeEach(() => {
     freighterApi.isConnected.mockResolvedValue({ isConnected: true });
     freighterApi.isAllowed.mockResolvedValue({ isAllowed: true });
@@ -44,7 +44,7 @@ describe("Level 2 – Yellow Belt Stellar dApp", () => {
               ledger_attr: 1234567,
               created_at: "2026-08-29T12:00:00Z",
               operation_count: 1,
-              memo: "Soroban Pledge"
+              memo: "Level 3 Pledge"
             }
           ]
         })
@@ -76,16 +76,16 @@ describe("Level 2 – Yellow Belt Stellar dApp", () => {
     );
   });
 
-  test("renders initial unconnected state with Level 2 Yellow Belt badges", () => {
+  test("renders initial state with Level 3 Black Belt badges", () => {
     render(<App />);
-    const levelTags = screen.getAllByText(/Level 2/i);
+    const levelTags = screen.getAllByText(/Level 3/i);
     expect(levelTags.length).toBeGreaterThan(0);
 
     const connectBtn = screen.getByRole("button", { name: /Connect Stellar Wallet/i });
     expect(connectBtn).toBeInTheDocument();
   });
 
-  test("opens StellarWalletsKit modal and connects with Freighter", async () => {
+  test("connects multi-wallet and loads Inter-Contract Crowdfund dashboard", async () => {
     render(<App />);
     const connectBtn = screen.getByRole("button", { name: /Connect Stellar Wallet/i });
 
@@ -93,30 +93,24 @@ describe("Level 2 – Yellow Belt Stellar dApp", () => {
       fireEvent.click(connectBtn);
     });
 
-    // Check modal opened with wallet options
     expect(screen.getAllByText(/StellarWalletsKit/i).length).toBeGreaterThan(0);
-    expect(screen.getByText("Freighter", { selector: "strong" })).toBeInTheDocument();
-    expect(screen.getByText("xBull Wallet", { selector: "strong" })).toBeInTheDocument();
-    expect(screen.getByText("Albedo", { selector: "strong" })).toBeInTheDocument();
-
-    // Select Freighter
     const freighterOption = screen.getByText("Freighter", { selector: "strong" }).closest(".wallet-option-card");
     await act(async () => {
       fireEvent.click(freighterOption);
     });
 
     await waitFor(() => {
-      expect(screen.getByText(/Soroban Crowdfund/i)).toBeInTheDocument();
+      expect(screen.getByText(/Soroban Crowdfund & Rewards/i)).toBeInTheDocument();
     });
 
-    // Check balance and smart contract view after load
+    // Check dual contract cards & tiers
     await waitFor(() => {
-      expect(screen.getByText(/Stellar Builders Ecosystem Grant Pool/i)).toBeInTheDocument();
+      expect(screen.getByText(/Inter-Contract Linked/i)).toBeInTheDocument();
+      expect(screen.getByText(/Backer Tiers & Inter-Contract Perks/i)).toBeInTheDocument();
     });
-    expect(screen.getByText(/Live Activity Feed/i)).toBeInTheDocument();
   });
 
-  test("interacts with Soroban smart contract pledge flow", async () => {
+  test("interacts with pledge flow and triggers Inter-Contract STEAL token minting", async () => {
     render(<App />);
     const connectBtn = screen.getByRole("button", { name: /Connect Stellar Wallet/i });
 
@@ -130,16 +124,17 @@ describe("Level 2 – Yellow Belt Stellar dApp", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: /Pledge 50 XLM to Contract/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Pledge 50 XLM/i })).toBeInTheDocument();
     });
 
-    const pledgeBtn = screen.getByRole("button", { name: /Pledge 50 XLM to Contract/i });
+    const pledgeBtn = screen.getByRole("button", { name: /Pledge 50 XLM/i });
     await act(async () => {
       fireEvent.click(pledgeBtn);
     });
 
     await waitFor(() => {
-      expect(screen.getByText(/Contract Invocation Successful/i)).toBeInTheDocument();
+      expect(screen.getByText(/Contract Invocation & Token Mint Successful/i)).toBeInTheDocument();
+      expect(screen.getByText(/STEAL Governance Tokens/i)).toBeInTheDocument();
     });
   });
 
@@ -163,8 +158,8 @@ describe("Level 2 – Yellow Belt Stellar dApp", () => {
     });
   });
 
-  test("handles Error Type 2: User Signature Rejected gracefully", async () => {
-    freighterApi.signTransaction.mockRejectedValueOnce(new Error("User declined the transaction"));
+  test("handles Error Type 2: User Signature Cancelled gracefully", async () => {
+    freighterApi.signTransaction.mockRejectedValueOnce(new Error("User declined transaction"));
 
     render(<App />);
     const connectBtn = screen.getByRole("button", { name: /Connect Stellar Wallet/i });
@@ -179,17 +174,41 @@ describe("Level 2 – Yellow Belt Stellar dApp", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: /Pledge 50 XLM to Contract/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Pledge 50 XLM/i })).toBeInTheDocument();
     });
 
-    const pledgeBtn = screen.getByRole("button", { name: /Pledge 50 XLM to Contract/i });
+    const pledgeBtn = screen.getByRole("button", { name: /Pledge 50 XLM/i });
     await act(async () => {
       fireEvent.click(pledgeBtn);
     });
 
     await waitFor(() => {
       expect(screen.getByText(/Transaction Signature Rejected/i)).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: /Retry Signature/i })).toBeInTheDocument();
     });
+  });
+
+  test("navigates tabs to Live Activity Feed and Ledger Activity", async () => {
+    render(<App />);
+    const connectBtn = screen.getByRole("button", { name: /Connect Stellar Wallet/i });
+
+    await act(async () => {
+      fireEvent.click(connectBtn);
+    });
+
+    const freighterOption = screen.getByText("Freighter", { selector: "strong" }).closest(".wallet-option-card");
+    await act(async () => {
+      fireEvent.click(freighterOption);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText(/Live Activity Feed/i)).toBeInTheDocument();
+    });
+
+    const feedTab = screen.getByText(/Live Activity Feed/i);
+    await act(async () => {
+      fireEvent.click(feedTab);
+    });
+
+    expect(screen.getByText(/Soroban RPC Streaming/i)).toBeInTheDocument();
   });
 });

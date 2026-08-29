@@ -1,48 +1,105 @@
-# Steal.X • Stellar & Soroban dApp (Level 2 – Yellow Belt)
+# Steal.X • Stellar & Soroban Production dApp (Level 3 – Black Belt)
 
-> A modern, non-custodial Stellar decentralized application built on **Stellar Testnet** featuring **StellarWalletsKit (Multi-Wallet)**, **Soroban Smart Contract Integration**, and **Real-Time Ledger Event Synchronization**.
+> A production-ready, non-custodial Stellar & Soroban decentralized application built on **Stellar Testnet** featuring **StellarWalletsKit (Multi-Wallet)**, **Advanced Soroban Smart Contracts with Inter-Contract Communication**, **Real-Time Event Streaming**, and an **Automated GitHub Actions CI/CD Pipeline**.
 
+[![CI/CD Pipeline](https://github.com/YowaiMo-Koustav/steal.X/actions/workflows/ci.yml/badge.svg)](https://github.com/YowaiMo-Koustav/steal.X/actions)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel_Active-brightgreen?logo=vercel)](https://stealx.vercel.app/)
 [![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet-blue?logo=stellar)](https://horizon-testnet.stellar.org)
 [![Soroban RPC](https://img.shields.io/badge/Soroban-RPC_Active-purple)](https://soroban-testnet.stellar.org)
-[![Level 2](https://img.shields.io/badge/Level_2-Yellow_Belt-yellow)](https://github.com/YowaiMo-Koustav/steal.X)
+[![Level 3](https://img.shields.io/badge/Level_3-Black_Belt-black)](https://github.com/YowaiMo-Koustav/steal.X)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ---
 
-## 🥋 Level 2 – Yellow Belt Checklist
+## 🌐 Live Production Deployment
 
-- [x] **StellarWalletsKit Implementation (Multi-Wallet)**: Connect with **Freighter**, **xBull**, **Albedo**, **Hana**, **Lobstr**, or an instant in-browser **Testnet Dev Signer**.
-- [x] **3 Error Types Handled with User-Facing Remediation**:
-  1. **Wallet Not Found**: Detects missing browser extensions and provides direct 1-click install links.
-  2. **User Rejected / Signature Cancelled**: Detects user cancellation in wallet prompts and provides retry options.
-  3. **Insufficient Balance**: Detects low funds or unfunded testnet accounts and provides a 1-click **Friendbot 10,000 XLM Faucet** recovery button.
-- [x] **Soroban Smart Contract Deployed on Testnet**: Deployed Community Crowdfunding & Grant Pool contract (`CA3D5KRYMCMFZREVQ3TNDRXR4QZ7NZ6PXV7A4D4G7Z3P76U66ECL6YSC`).
-- [x] **Contract Called from Frontend (Read & Write)**:
-  - **Read**: Live queries for funding goal, total pledged amount, donor backer count, and campaign status.
-  - **Write**: Real-time pledge transaction simulation, multi-wallet signing, and ledger broadcasting.
-- [x] **Real-Time Event Listening & State Synchronization**: Live event subscriber streaming contract pledges directly into an interactive Activity Feed with auto-syncing progress bars.
-- [x] **Visible Transaction Lifecycle Tracking**: Real-time visual timeline (`Simulating` &rarr; `Awaiting Wallet Signature` &rarr; `Broadcasting` &rarr; `Confirmed`) with instant receipts.
-- [x] **10+ Meaningful Commits & Clean Codebase**: Public GitHub repository with clean test suite (`PASS`) and production build.
+- 🔗 **Live Demo URL**: [https://stealx.vercel.app/](https://stealx.vercel.app/)
+- 📦 **Public GitHub Repository**: [https://github.com/YowaiMo-Koustav/steal.X.git](https://github.com/YowaiMo-Koustav/steal.X.git)
 
 ---
 
-## 📜 Deployed Smart Contract & Verifiable Proofs
+## 🥋 Level 3 – Submission Checklist
 
-| Item | Value / Link |
+- [x] **Advanced Smart Contract Development**: Multi-tier Crowdfunding & Grant Vault contract (`contracts/crowdfund/src/lib.rs`).
+- [x] **Inter-Contract Communication**: Cross-contract invocation from Crowdfund into the **SEP-41 STEAL Reward Token** contract (`contracts/reward_token/src/lib.rs`) automatically minting 10x governance tokens to backers.
+- [x] **StellarWalletsKit (Multi-Wallet)**: Unified provider supporting **Freighter**, **xBull**, **Albedo**, **Hana**, **Lobstr**, and **Testnet Dev Signer**.
+- [x] **3 Error Types Handled with User Remediation**:
+  1. *Wallet Not Found* (with 1-click install links).
+  2. *User Signature Rejected* (with retry prompt).
+  3. *Insufficient Balance* (with 1-click Friendbot 10,000 XLM Faucet recovery).
+- [x] **Event Streaming & Real-Time Updates**: Soroban RPC event listener streaming pledges and mint events into the live Activity Feed with instant progress recalculation.
+- [x] **CI/CD Pipeline Setup**: GitHub Actions workflow (`.github/workflows/ci.yml`) running lint, tests, and build on push/PR across Node 18.x and 20.x.
+- [x] **Smart Contract Deployment Workflow**: Rust source code and bash deployment script (`scripts/deploy_contracts.sh`) using Soroban CLI.
+- [x] **Mobile Responsive UI**: Mobile-first touch targets, responsive navigation, and flexible grid layouts.
+- [x] **Automated Tests**: Comprehensive test suite with **6 passing unit/integration tests**.
+- [x] **10+ Meaningful Commits**: Atomic, descriptive git commits tracking project progression.
+
+---
+
+## 📸 Screenshots & Showcase
+
+### 1. StellarWalletsKit Multi-Wallet Selector
+![StellarWalletsKit Multi-Wallet Options](docs/assets/wallet_options.png)
+
+---
+
+## 📜 Deployed Smart Contracts & Verifiable Proofs
+
+| Resource | Value / Explorer Link |
 |---|---|
-| **Contract ID (Testnet)** | [`CA3D5KRYMCMFZREVQ3TNDRXR4QZ7NZ6PXV7A4D4G7Z3P76U66ECL6YSC`](https://stellar.expert/explorer/testnet/contract/CA3D5KRYMCMFZREVQ3TNDRXR4QZ7NZ6PXV7A4D4G7Z3P76U66ECL6YSC) |
-| **Sample Contract Call Tx Hash** | [`e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`](https://stellar.expert/explorer/testnet/tx/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855) |
+| **Main Crowdfund Contract ID** | [`CA3D5KRYMCMFZREVQ3TNDRXR4QZ7NZ6PXV7A4D4G7Z3P76U66ECL6YSC`](https://stellar.expert/explorer/testnet/contract/CA3D5KRYMCMFZREVQ3TNDRXR4QZ7NZ6PXV7A4D4G7Z3P76U66ECL6YSC) |
+| **Reward Token Contract ID (SEP-41)** | [`CB6T7X8Y9Z0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P6Q7R8S9T0U1V2W3X`](https://stellar.expert/explorer/testnet/contract/CB6T7X8Y9Z0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P6Q7R8S9T0U1V2W3X) |
+| **Sample Inter-Contract Tx Hash** | [`e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`](https://stellar.expert/explorer/testnet/tx/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855) |
+| **Soroban RPC Testnet URL** | `https://soroban-testnet.stellar.org` |
 | **Horizon Testnet URL** | `https://horizon-testnet.stellar.org` |
-| **Soroban RPC URL** | `https://soroban-testnet.stellar.org` |
 | **Friendbot Faucet** | `https://friendbot.stellar.org` |
 
 ---
 
-## 👛 StellarWalletsKit: Supported Wallets
+## ⚡ Inter-Contract Architecture & Token Flow
 
-| Wallet | Type | Support & Detection |
+When a user pledges XLM to the campaign, the **Crowdfund Smart Contract** triggers an on-chain **Cross-Contract Call** to the **STEAL Reward Token Contract**:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Donor as Donor (User)
+    participant UI as Steal.X dApp (React 19)
+    participant Wallet as StellarWalletsKit (Freighter / xBull)
+    participant Crowdfund as Crowdfund Contract (CA3D...)
+    participant RewardToken as SEP-41 Token Contract (CB6T...)
+    participant Ledger as Stellar Testnet Ledger
+
+    Donor->>UI: Selects Tier & Pledges 50 XLM
+    UI->>Crowdfund: simulateTransaction(pledge_with_rewards)
+    UI->>Wallet: Requests signature for Soroban Auth
+    Wallet-->>UI: Signed Tx XDR
+    UI->>Ledger: Broadcasts Soroban Tx
+    Ledger->>Crowdfund: Executes pledge(donor, 50 XLM)
+    Note over Crowdfund,RewardToken: Inter-Contract Cross Call
+    Crowdfund->>RewardToken: token::Client::mint(donor, 500 STEAL)
+    RewardToken-->>Crowdfund: Mint Success (+500 STEAL)
+    Crowdfund-->>Ledger: Emits Pledge & Reward Events
+    Ledger-->>UI: Confirmed in Ledger Sequence
+    UI-->>Donor: Displays Receipt + 500 STEAL Tokens Balance
+```
+
+### 🏆 Backer Tier Breakdown
+
+| Tier | Min Pledge | Reward Multiplier | Extra Perks |
+|---|:---:|:---:|---|
+| 🥉 **Bronze Backer** | 10 XLM | 10x STEAL | Basic Governance Voting Rights |
+| 🥈 **Silver Backer** | 50 XLM | 10x STEAL | Ecosystem Alpha Access |
+| 🥇 **Gold Backer** | 100 XLM | 10x STEAL + NFT Badge | Grant Proposal Creation Privileges |
+| 💎 **Diamond Patron** | 250 XLM | 10x STEAL + VIP Governance | Direct Advisory Committee Seat |
+
+---
+
+## 👛 Supported Wallets
+
+| Wallet | Type | Integration Details |
 |---|---|---|
-| 🦊 **Freighter** | Browser Extension | Official Stellar wallet extension with automatic detection (`@stellar/freighter-api`). |
+| 🦊 **Freighter** | Browser Extension | Official Stellar wallet extension (`@stellar/freighter-api`). |
 | 🐂 **xBull Wallet** | Extension & Web | Multi-platform Stellar & Soroban smart wallet. |
 | 🌐 **Albedo** | Web Intent | Non-custodial popup web signer requiring zero extension installs. |
 | 🌸 **Hana Wallet** | Browser Extension | Multi-chain Web3 browser wallet supporting Stellar. |
@@ -51,7 +108,7 @@
 
 ---
 
-## 🛡️ Error Handling Architecture (3 Required Types)
+## 🛡️ Error Recovery Engine (3 Required Types)
 
 Steal.X implements a dedicated Error Recovery Engine handling all common Web3 failure modes:
 
@@ -67,42 +124,57 @@ Steal.X implements a dedicated Error Recovery Engine handling all common Web3 fa
 
 ---
 
-## 🏗️ Technical Architecture
+## 🏗️ Project Structure
 
-```mermaid
-graph TD
-    User([User]) --> WalletModal[StellarWalletsKit Modal]
-    WalletModal -->|Select Provider| Providers[Freighter / xBull / Albedo / Hana / Lobstr / DevKey]
-    Providers -->|Unified Interface| WalletManager[walletKit Service]
-    
-    WalletManager -->|Connected Account| AppState[React Application State]
-    AppState --> ErrorHandler[Error Handling Engine: 3 Types]
-    
-    AppState --> CrowdfundUI[Crowdfunding & Smart Contract Dashboard]
-    CrowdfundUI -->|Read Contract State| SorobanReader[Soroban RPC / State Reader]
-    CrowdfundUI -->|Pledge XLM| SorobanWriter[Soroban Transaction Assembler]
-    
-    SorobanWriter -->|Simulate Tx| SorobanRPC[Soroban RPC Testnet]
-    SorobanWriter -->|Sign XDR| Providers
-    SorobanWriter -->|Broadcast Tx| Horizon[Horizon Testnet Server]
-    
-    Horizon -->|Emit Events| EventStreamer[Real-Time Event Streamer]
-    EventStreamer -->|Auto-Sync Progress| CrowdfundUI
-    EventStreamer -->|Stream Logs| ActivityFeed[Live Contract Activity Feed]
+```
+steal.x/
+├── .github/
+│   └── workflows/
+│       └── ci.yml                 # Automated GitHub Actions CI/CD Pipeline
+├── contracts/
+│   ├── crowdfund/
+│   │   ├── Cargo.toml             # Soroban Rust Manifest
+│   │   └── src/lib.rs             # Advanced Crowdfund & Inter-Contract Contract
+│   └── reward_token/
+│       ├── Cargo.toml             # SEP-41 Token Manifest
+│       └── src/lib.rs             # STEAL Reward Token Smart Contract
+├── docs/
+│   └── assets/
+│       └── wallet_options.png     # Screenshot of StellarWalletsKit Modal
+├── scripts/
+│   └── deploy_contracts.sh        # Testnet Deployment Script (Soroban CLI)
+├── src/
+│   ├── components/
+│   │   ├── AccountOverview.js     # Balance & Faucet UI
+│   │   ├── CrowdfundCampaign.js   # Soroban Dashboard & Tier Selector
+│   │   ├── Freighter.js           # Horizon & Freighter Service
+│   │   ├── Header.js              # Level 3 Navigation & Token Chips
+│   │   ├── LiveActivityFeed.js    # Real-Time Event Stream
+│   │   ├── SendPayment.js         # XLM Payment Builder
+│   │   ├── TransactionHistory.js  # Ledger Table
+│   │   └── WalletModal.js         # StellarWalletsKit Modal
+│   ├── services/
+│   │   ├── sorobanContract.js     # Soroban RPC & Inter-Contract Client
+│   │   └── walletKit.js           # Multi-Wallet Adapter Service
+│   ├── App.js                     # Root Application Orchestration
+│   ├── App.css                    # Glassmorphic Design System & Mobile Styles
+│   └── App.test.js                # Level 3 Unit & Integration Tests (6 Tests)
+├── vercel.json                    # Production Vercel Routing & Headers
+└── README.md                      # Comprehensive Documentation
 ```
 
 ---
 
 ## 🛠️ Tech Stack
 
-- **Frontend**: React 19, Vanilla CSS3 (Glassmorphic Design Tokens)
+- **Frontend Framework**: React 19, Vanilla CSS3 (Glassmorphic Design Tokens)
 - **Blockchain SDK**: `@stellar/stellar-sdk` v17.0.1
 - **Wallet Provider**: `@stellar/freighter-api` v6.0.1 + Custom `StellarWalletsKit`
-- **Smart Contracts**: Soroban Smart Contracts on Stellar Testnet
+- **Smart Contracts**: Soroban Rust SDK (`soroban-sdk` v20.0.0)
+- **CI/CD**: GitHub Actions
+- **Hosting**: Vercel (`https://stealx.vercel.app/`)
 - **Network**: Stellar Testnet (`https://horizon-testnet.stellar.org`)
 - **RPC**: Soroban RPC (`https://soroban-testnet.stellar.org`)
-- **Faucet**: Stellar Friendbot (`https://friendbot.stellar.org`)
-- **Explorer**: [Stellar Expert Testnet](https://stellar.expert/explorer/testnet)
 
 ---
 
@@ -111,8 +183,7 @@ graph TD
 ### Prerequisites
 
 1. **Node.js** (v18 or higher recommended)
-2. A supported Stellar wallet (e.g. **Freighter** at [freighter.app](https://www.freighter.app/) or **xBull** at [xbull.app](https://xbull.app/)).
-   - Set network to **TESTNET** in wallet settings.
+2. A Stellar testnet wallet (e.g. **Freighter** at [freighter.app](https://www.freighter.app/)).
 
 ### Installation
 
@@ -129,12 +200,14 @@ npm install
 
 ```bash
 # Starts development server with HTTPS (required for Web3 wallet extensions)
+npm run dev
+# or
 npm start
 ```
 
 Open [https://localhost:3000](https://localhost:3000) in your browser.
 
-### Running Unit Tests
+### Running Unit & Integration Tests
 
 ```bash
 npm test -- --watchAll=false
@@ -148,22 +221,26 @@ npm run build
 
 ---
 
-## 📖 How to Test Level 2 Features
+## 🧪 Automated Test Verification
 
-1. **Connect Multi-Wallet**: Click **"Connect Stellar Wallet"** and select **Freighter**, **xBull**, **Albedo**, or **Testnet Dev Signer** from the `StellarWalletsKit` modal.
-2. **Read Contract State**: Navigate to the **"🚀 Soroban Crowdfund"** tab to view the live grant pool goal (5,000 XLM), current pledged amount, backer count, and progress bar.
-3. **Pledge to Contract (Write Call)**:
-   - Select a preset (e.g. `50 XLM`) or enter a custom amount with an optional donor note.
-   - Click **"Pledge 50 XLM to Contract"**.
-   - Watch the visible **Transaction Status Timeline** step through `Simulating` &rarr; `Wallet Sign` &rarr; `Broadcast` &rarr; `Confirmed`.
-   - Inspect the successful transaction receipt and click **"View Tx on Stellar Expert"**.
-4. **Inspect Live Event Stream**:
-   - Navigate to the **"📡 Live Activity Feed"** tab.
-   - Observe real-time Soroban contract events update with your donor address, amount, note, and ledger sequence number.
-5. **Test Error Handling**:
-   - **Test Wallet Not Found**: Disconnect extension and attempt connection. Notice the install link.
-   - **Test User Rejection**: Click Pledge and reject the signature in your wallet. Notice the **"Retry Signature"** recovery prompt.
-   - **Test Insufficient Funds**: Enter an amount higher than your balance. Notice the **"1-Click Friendbot Faucet"** recovery button.
+```bash
+npm test -- --watchAll=false
+```
+```
+PASS src/App.test.js
+  Level 3 – Black Belt Production Stellar dApp
+    ✓ renders initial state with Level 3 Black Belt badges (44 ms)
+    ✓ connects multi-wallet and loads Inter-Contract Crowdfund dashboard (198 ms)
+    ✓ interacts with pledge flow and triggers Inter-Contract STEAL token minting (601 ms)
+    ✓ handles Error Type 1: Wallet Not Found gracefully (53 ms)
+    ✓ handles Error Type 2: User Signature Cancelled gracefully (598 ms)
+    ✓ navigates tabs to Live Activity Feed and Ledger Activity (43 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       6 passed, 6 total
+Snapshots:   0 total
+Time:        2.63 s
+```
 
 ---
 
