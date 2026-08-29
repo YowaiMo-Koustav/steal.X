@@ -4,9 +4,9 @@ const Header = ({
   connected,
   publicKey,
   balance,
+  walletName,
   network,
-  loading,
-  onConnect,
+  onOpenWalletModal,
   onDisconnect,
   errorMessage,
   onClearError
@@ -17,7 +17,7 @@ const Header = ({
         <span className="logo-icon">✦</span>
         <div className="logo-text-group">
           <span className="logo-title">Steal<span className="logo-accent">.X</span></span>
-          <span className="level-tag">Level 1 • White Belt</span>
+          <span className="level-tag yellow-belt">Level 2 • Yellow Belt</span>
         </div>
         <span className="badge-network">{network || "TESTNET"}</span>
       </div>
@@ -25,12 +25,15 @@ const Header = ({
       <div className="header-actions">
         {connected && publicKey ? (
           <div className="wallet-details">
+            <div className="wallet-brand-badge">
+              <span className="status-dot online"></span>
+              <span className="wallet-name">{walletName || "Wallet"}</span>
+            </div>
             <div className="detail-item balance-chip">
               <span className="chip-label">Balance</span>
               <span className="chip-value">{balance} XLM</span>
             </div>
             <div className="detail-item key-chip" title={publicKey}>
-              <span className="status-dot online"></span>
               <span className="chip-value">
                 {`${publicKey.slice(0, 4)}...${publicKey.slice(-4)}`}
               </span>
@@ -45,17 +48,10 @@ const Header = ({
           </div>
         ) : (
           <button
-            className={`btn btn-primary connect-btn ${loading ? "loading" : ""}`}
-            onClick={onConnect}
-            disabled={loading}
+            className="btn btn-primary connect-btn"
+            onClick={onOpenWalletModal}
           >
-            {loading ? (
-              <span className="spinner-wrap">
-                <span className="spinner"></span> Connecting Freighter...
-              </span>
-            ) : (
-              "Connect Freighter Wallet"
-            )}
+            Connect Stellar Wallet
           </button>
         )}
       </div>
