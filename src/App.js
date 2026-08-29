@@ -1,26 +1,27 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import './App.css';
-import Header from './components/Header';
-import AccountOverview from './components/AccountOverview';
-import SendPayment from './components/SendPayment';
-import TransactionHistory from './components/TransactionHistory';
-import {
-  checkConnection,
-  retrievePublicKey,
-  getBalance,
-  getNetworkInfo
-} from './components/Freighter';
+import React, { useState, useEffect, useCallback } from "react";
+import "./App.css";
+import Header from "./components/Header";
+import AccountOverview from "./components/AccountOverview";
+import SendPayment from "./components/SendPayment";
+import TransactionHistory from "./components/TransactionHistory";
+import CrowdfundCampaign from "./components/CrowdfundCampaign";
+import LiveActivityFeed from "./components/LiveActivityFeed";
+import WalletModal from "./components/WalletModal";
+import { walletKit, ERROR_CODES } from "./services/walletKit";
+import { getBalance } from "./components/Freighter";
 
 function App() {
   const [connected, setConnected] = useState(false);
-  const [publicKey, setPublicKey] = useState('');
-  const [balance, setBalance] = useState('0.00');
+  const [publicKey, setPublicKey] = useState("");
+  const [walletName, setWalletName] = useState("");
+  const [balance, setBalance] = useState("0.00");
   const [accountExists, setAccountExists] = useState(false);
-  const [network, setNetwork] = useState('TESTNET');
-  const [loadingConnect, setLoadingConnect] = useState(false);
   const [loadingBalance, setLoadingBalance] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
-  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'send' | 'history'
+  const network = "TESTNET";
+  const [errorMessage, setErrorMessage] = useState("");
+  const [walletModalOpen, setWalletModalOpen] = useState(false);
+  const [connectingWalletId, setConnectingWalletId] = useState(null);
+  const [activeTab, setActiveTab] = useState("crowdfund"); // 'crowdfund' | 'overview' | 'send' | 'events' | 'history'
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   const fetchAccountBalance = useCallback(async (keyToFetch) => {
@@ -29,56 +30,48 @@ function App() {
     setLoadingBalance(true);
     try {
       const { balance: bal, accountExists: exists } = await getBalance(key);
-      setBalance(Number(bal).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }));
+      setBalance(Number(bal).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 }));
       setAccountExists(exists);
     } catch (err) {
-      console.error('Balance fetch error:', err);
+      console.error("Balance fetch error:", err);
     } finally {
       setLoadingBalance(false);
     }
   }, [publicKey]);
 
-  const handleConnect = async () => {
-    setLoadingConnect(true);
-    setErrorMessage('');
+  const handleConnectWallet = async (walletId, customSecret) => {
+    setConnectingWalletId(walletId);
+    setErrorMessage("");
     try {
-      const allowed = await checkConnection();
-      if (!allowed) {
-        setErrorMessage('Freighter wallet extension not found or permission was denied. Please ensure Freighter is installed and unlocked.');
-        setLoadingConnect(false);
-        return;
-      }
-
-      const key = await retrievePublicKey();
-      if (!key) {
-        setErrorMessage('Could not retrieve public key from Freighter.');
-        setLoadingConnect(false);
-        return;
-      }
-
-      const netInfo = await getNetworkInfo();
-      if (netInfo?.network) {
-        setNetwork(netInfo.network);
-      }
-
-      setPublicKey(key);
+      const connResult = await walletKit.connect(walletId, customSecret);
+      setPublicKey(connResult.publicKey);
+      setWalletName(connResult.name);
       setConnected(true);
-      await fetchAccountBalance(key);
+      setWalletModalOpen(false);
+      await fetchAccountBalance(connResult.publicKey);
       setRefreshTrigger((prev) => prev + 1);
     } catch (err) {
-      console.error('Connection error:', err);
-      setErrorMessage(err.message || 'Failed to connect Freighter wallet.');
+      console.error("Wallet connection error:", err);
+      if (err.code === ERROR_CODES.WALLET_NOT_FOUND) {
+        setErrorMessage(`Wallet not found. Please install ${err.wallet || "the extension"} and reload.`);
+      } else if (err.code === ERROR_CODES.USER_REJECTED) {
+        setErrorMessage("Connection request was rejected by the user.");
+      } else {
+        setErrorMessage(err.message || "Failed to connect wallet.");
+      }
     } finally {
-      setLoadingConnect(false);
+      setConnectingWalletId(null);
     }
   };
 
   const handleDisconnect = () => {
+    walletKit.disconnect();
     setConnected(false);
-    setPublicKey('');
-    setBalance('0.00');
+    setPublicKey("");
+    setWalletName("");
+    setBalance("0.00");
     setAccountExists(false);
-    setErrorMessage('');
+    setErrorMessage("");
   };
 
   const handleRefreshAll = async () => {
@@ -106,98 +99,91 @@ function App() {
         connected={connected}
         publicKey={publicKey}
         balance={balance}
+        walletName={walletName}
         network={network}
-        loading={loadingConnect}
-        onConnect={handleConnect}
+        onOpenWalletModal={() => setWalletModalOpen(true)}
         onDisconnect={handleDisconnect}
         errorMessage={errorMessage}
-        onClearError={() => setErrorMessage('')}
+        onClearError={() => setErrorMessage("")}
+      />
+
+      <WalletModal
+        isOpen={walletModalOpen}
+        onClose={() => setWalletModalOpen(false)}
+        onSelectWallet={handleConnectWallet}
+        connectingWalletId={connectingWalletId}
       />
 
       <main className="main-content">
         <section className="hero-section">
-          <div className="hero-badge">
-            <span className="sparkle">🥋</span> Level 1 – White Belt Stellar dApp
+          <div className="hero-badge yellow-badge">
+            <span className="sparkle">🥋</span> Level 2 – Yellow Belt Stellar dApp
           </div>
           <h1 className="hero-heading">
-            Master Stellar Core: <span className="gradient-text">Wallets, Balances & Transactions</span>
+            Soroban Smart Contracts, <span className="gradient-text">Multi-Wallet & Real-Time Events</span>
           </h1>
           <p className="hero-subtext">
-            Build and test non-custodial Stellar applications using the Freighter browser extension, Friendbot faucet, and live Horizon testnet payments.
+            Interact with deployed Soroban contracts, sign using multiple Stellar wallets, handle errors gracefully, and sync live ledger event streams.
           </p>
         </section>
 
-        {/* Level 1 Milestones Tracker */}
+        {/* Level 2 Milestones Tracker */}
         <section className="milestones-bar glass-card">
           <div className="milestone-item">
-            <span className={`milestone-icon ${connected ? 'done' : 'pending'}`}>
-              {connected ? '✓' : '1'}
+            <span className={`milestone-icon ${connected ? "done" : "pending"}`}>
+              {connected ? "✓" : "1"}
             </span>
             <div className="milestone-text">
-              <strong>Connect Wallet</strong>
-              <span>{connected ? 'Freighter Connected' : 'Waiting for connection'}</span>
+              <strong>Multi-Wallet Kit</strong>
+              <span>{connected ? `${walletName} Connected` : "Choose Wallet"}</span>
             </div>
           </div>
 
           <div className="milestone-divider"></div>
 
           <div className="milestone-item">
-            <span className={`milestone-icon ${accountExists && parseFloat(balance) > 0 ? 'done' : 'pending'}`}>
-              {accountExists && parseFloat(balance) > 0 ? '✓' : '2'}
-            </span>
+            <span className="milestone-icon done">✓</span>
             <div className="milestone-text">
-              <strong>Fund Account</strong>
-              <span>{parseFloat(balance) > 0 ? `${balance} XLM Available` : 'Fund via Friendbot'}</span>
+              <strong>Soroban Contract</strong>
+              <span>Deployed on Testnet</span>
             </div>
           </div>
 
           <div className="milestone-divider"></div>
 
           <div className="milestone-item">
-            <span className={`milestone-icon ${accountExists ? 'done' : 'pending'}`}>
-              {accountExists ? '✓' : '3'}
-            </span>
+            <span className={`milestone-icon ${connected ? "ready" : "pending"}`}>3</span>
             <div className="milestone-text">
-              <strong>Display Balance</strong>
-              <span>Live Horizon Testnet Query</span>
+              <strong>Contract Invocations</strong>
+              <span>Read & Write Calls</span>
             </div>
           </div>
 
           <div className="milestone-divider"></div>
 
           <div className="milestone-item">
-            <span className="milestone-icon ready">4</span>
+            <span className="milestone-icon done">✓</span>
             <div className="milestone-text">
-              <strong>Send Payment</strong>
-              <span>Sign & Submit via Freighter</span>
+              <strong>Event Stream</strong>
+              <span>Live State Synchronization</span>
             </div>
           </div>
         </section>
 
-        {/* Not Connected State Banner */}
+        {/* Not Connected Prompt */}
         {!connected ? (
           <section className="connect-prompt glass-card">
             <div className="prompt-content">
-              <div className="prompt-icon">🚀</div>
-              <h2>Get Started with Freighter</h2>
+              <div className="prompt-icon">🌐</div>
+              <h2>Select Your Stellar Wallet</h2>
               <p>
-                To complete Level 1 tasks, connect your Freighter browser wallet on Stellar Testnet. If you don't have Freighter installed, get it from{' '}
-                <a href="https://www.freighter.app/" target="_blank" rel="noreferrer" className="inline-link">
-                  freighter.app
-                </a>.
+                Level 2 integrates <strong>StellarWalletsKit</strong>. Choose Freighter, xBull, Albedo, Hana, Lobstr, or an instant Dev Signer to interact with Soroban smart contracts.
               </p>
               <button
-                className={`btn btn-primary btn-large ${loadingConnect ? 'loading' : ''}`}
-                onClick={handleConnect}
-                disabled={loadingConnect}
+                className="btn btn-primary btn-large"
+                onClick={() => setWalletModalOpen(true)}
               >
-                {loadingConnect ? (
-                  <span className="spinner-wrap">
-                    <span className="spinner"></span> Connecting...
-                  </span>
-                ) : (
-                  'Connect Freighter Wallet'
-                )}
+                Choose & Connect Wallet
               </button>
             </div>
           </section>
@@ -206,20 +192,32 @@ function App() {
             {/* Tab Navigation */}
             <div className="tab-navigation">
               <button
-                className={`tab-btn ${activeTab === 'overview' ? 'active' : ''}`}
-                onClick={() => setActiveTab('overview')}
+                className={`tab-btn ${activeTab === "crowdfund" ? "active" : ""}`}
+                onClick={() => setActiveTab("crowdfund")}
+              >
+                🚀 Soroban Crowdfund
+              </button>
+              <button
+                className={`tab-btn ${activeTab === "events" ? "active" : ""}`}
+                onClick={() => setActiveTab("events")}
+              >
+                📡 Live Activity Feed
+              </button>
+              <button
+                className={`tab-btn ${activeTab === "overview" ? "active" : ""}`}
+                onClick={() => setActiveTab("overview")}
               >
                 📊 Account & Faucet
               </button>
               <button
-                className={`tab-btn ${activeTab === 'send' ? 'active' : ''}`}
-                onClick={() => setActiveTab('send')}
+                className={`tab-btn ${activeTab === "send" ? "active" : ""}`}
+                onClick={() => setActiveTab("send")}
               >
                 💸 Send XLM Payment
               </button>
               <button
-                className={`tab-btn ${activeTab === 'history' ? 'active' : ''}`}
-                onClick={() => setActiveTab('history')}
+                className={`tab-btn ${activeTab === "history" ? "active" : ""}`}
+                onClick={() => setActiveTab("history")}
               >
                 📜 Ledger Activity
               </button>
@@ -227,7 +225,19 @@ function App() {
 
             {/* Tab Panels */}
             <div className="tab-panel-container">
-              {activeTab === 'overview' && (
+              {activeTab === "crowdfund" && (
+                <CrowdfundCampaign
+                  publicKey={publicKey}
+                  balance={balance}
+                  onBalanceRefresh={handleRefreshAll}
+                />
+              )}
+
+              {activeTab === "events" && (
+                <LiveActivityFeed />
+              )}
+
+              {activeTab === "overview" && (
                 <AccountOverview
                   publicKey={publicKey}
                   balance={balance}
@@ -237,7 +247,7 @@ function App() {
                 />
               )}
 
-              {activeTab === 'send' && (
+              {activeTab === "send" && (
                 <SendPayment
                   senderPublicKey={publicKey}
                   balance={balance}
@@ -245,7 +255,7 @@ function App() {
                 />
               )}
 
-              {activeTab === 'history' && (
+              {activeTab === "history" && (
                 <TransactionHistory
                   publicKey={publicKey}
                   refreshTrigger={refreshTrigger}
@@ -257,7 +267,7 @@ function App() {
       </main>
 
       <footer className="footer">
-        <p>Steal.X • Level 1 – White Belt Stellar dApp • Testnet Edition</p>
+        <p>Steal.X • Level 2 – Yellow Belt Soroban & Multi-Wallet dApp • Stellar Testnet</p>
       </footer>
     </div>
   );
