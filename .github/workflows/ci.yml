@@ -1,0 +1,40 @@
+name: Steal.X CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-and-build:
+    name: Test & Build Stellar dApp
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x]
+
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🟢 Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: 📦 Install Dependencies
+        run: npm ci || npm install
+
+      - name: 🧪 Run Automated Unit & Integration Tests
+        run: npm test -- --watchAll=false --coverage
+
+      - name: 🏗️ Build Production Bundle
+        run: npm run build
+        env:
+          CI: false
+
+      - name: 🔍 Security Audit
+        run: npm audit --audit-level=critical || true
