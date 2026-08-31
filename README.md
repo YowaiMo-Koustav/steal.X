@@ -4,18 +4,26 @@
 
 [![CI/CD Pipeline](https://github.com/YowaiMo-Koustav/steal.X/actions/workflows/ci.yml/badge.svg)](https://github.com/YowaiMo-Koustav/steal.X/actions)
 [![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel_Active-brightgreen?logo=vercel)](https://stealx.vercel.app/)
-[![Demo Video](https://img.shields.io/badge/Demo_Video-YouTube-red?logo=youtube)](https://youtu.be/xzh0saG1pWI)
+[![Demo Video](https://img.shields.io/badge/Demo_Video-Watch_on_YouTube-red?logo=youtube)](https://youtu.be/xzh0saG1pWI)
 [![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet-blue?logo=stellar)](https://horizon-testnet.stellar.org)
 [![Soroban RPC](https://img.shields.io/badge/Soroban-RPC_Active-purple)](https://soroban-testnet.stellar.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ---
 
-## 🌐 Live Production Deployment & Demo
+## 🎥 Product Demo Video
 
-- 🎥 **Product Demo Video (YouTube)**: [https://youtu.be/xzh0saG1pWI](https://youtu.be/xzh0saG1pWI)
+[![Steal.X Protocol Live Demo Video](https://img.youtube.com/vi/xzh0saG1pWI/maxresdefault.jpg)](https://youtu.be/xzh0saG1pWI)
+
+> 👆 **Click the image above to play the full walkthrough demo on YouTube (1080p HD)**: [https://youtu.be/xzh0saG1pWI](https://youtu.be/xzh0saG1pWI)
+
+---
+
+## 🌐 Live Production Deployment & Repository
+
 - 🔗 **Live Protocol Demo URL**: [https://stealx.vercel.app/](https://stealx.vercel.app/)
 - 📦 **Public GitHub Repository**: [https://github.com/YowaiMo-Koustav/steal.X.git](https://github.com/YowaiMo-Koustav/steal.X.git)
+- 🎥 **Direct Video Link**: [https://youtu.be/xzh0saG1pWI](https://youtu.be/xzh0saG1pWI)
 
 ---
 
